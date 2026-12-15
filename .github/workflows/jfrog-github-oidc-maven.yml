@@ -48,7 +48,7 @@ jobs:
           JF_URL: ${{ vars.JF_URL }}
         with:
           version: 2.104.1
-          oidc-provider-name: mpatel-jfrog-githuboidc
+          oidc-provider-name: tarunaz/swampup2026-ztr-petclinic@github
 
       - name: Run JFrog CLI
         run: |
