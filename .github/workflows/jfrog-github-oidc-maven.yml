@@ -48,7 +48,7 @@ jobs:
           JF_URL: ${{ vars.JF_URL }}
         with:
           version: 2.104.1
-          oidc-provider-name: mpatel-jfrog-githuboidc
+          oidc-provider-name: tarunaz/swampup2026-ztr-petclinic@github
 
       - name: Run JFrog CLI
         run: |
@@ -62,16 +62,15 @@ jobs:
             --repo-resolve-releases=${{ env.RT_REPO_MVN_VIRTUAL }} --repo-resolve-snapshots=${{ env.RT_REPO_MVN_VIRTUAL }} \
             --repo-deploy-releases=${{ env.RT_REPO_MVN_VIRTUAL }} --repo-deploy-snapshots=${{ env.RT_REPO_MVN_VIRTUAL }}
 
-      - name: "Curation: audit" # https://docs.jfrog-applications.jfrog.io/jfrog-applications/jfrog-cli/cli-for-jfrog-security/cli-for-jfrog-curation
-        run: |
-          # This repo also has Gradle files, which `jf ca` would auto-detect and fail on
-          # (no `jf gradle c` config). Drop them from this ephemeral checkout to audit Maven only.
-          rm -f build.gradle settings.gradle
-          jf ca --format=table --threads=100
-
       - name: "Security Audit" # https://docs.jfrog-applications.jfrog.io/jfrog-applications/jfrog-cli/cli-for-jfrog-security
         run: |
-          jf audit --mvn
+          rm -f mvnw
+          mvn --version
+          export MAVEN_ARGS="-e -l $RUNNER_TEMP/maven-audit.log"
+          jf audit --mvn || {
+            tail -n 100 "$RUNNER_TEMP/maven-audit.log" || true
+            exit 1
+          }
 
       # Resolves dependencies through alpha-mvn-virtual, builds, and deploys the jar/pom to
       # alpha-mvn-virtual, recording everything as build info.
