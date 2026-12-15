@@ -64,7 +64,13 @@ jobs:
 
       - name: "Security Audit" # https://docs.jfrog-applications.jfrog.io/jfrog-applications/jfrog-cli/cli-for-jfrog-security
         run: |
-          jf audit --mvn
+          rm -f mvnw
+          mvn --version
+          export MAVEN_ARGS="-e -l $RUNNER_TEMP/maven-audit.log"
+          jf audit --mvn || {
+            tail -n 100 "$RUNNER_TEMP/maven-audit.log" || true
+            exit 1
+          }
 
       # Resolves dependencies through alpha-mvn-virtual, builds, and deploys the jar/pom to
       # alpha-mvn-virtual, recording everything as build info.
